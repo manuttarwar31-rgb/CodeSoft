@@ -1,0 +1,67 @@
+
+
+import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Sample dataset
+data = {
+    "title": [
+        "Inception",
+        "Interstellar",
+        "The Dark Knight",
+        "Titanic",
+        "The Notebook",
+        "Avengers: Endgame",
+        "Iron Man",
+        "The Conjuring",
+        "Insidious",
+        "Toy Story"
+    ],
+    "genre": [
+        "Sci-Fi Thriller Action",
+        "Sci-Fi Drama Adventure",
+        "Action Crime Drama",
+        "Romance Drama",
+        "Romance Drama",
+        "Action Sci-Fi Adventure",
+        "Action Sci-Fi",
+        "Horror Thriller",
+        "Horror Mystery Thriller",
+        "Animation Comedy Family"
+    ]
+}
+
+df = pd.DataFrame(data)
+
+# Convert text data into vectors
+cv = CountVectorizer()
+count_matrix = cv.fit_transform(df["genre"])
+
+# Compute similarity
+similarity = cosine_similarity(count_matrix)
+
+def recommend(movie_title):
+    if movie_title not in df["title"].values:
+        print("Movie not found in dataset.")
+        return
+
+    movie_index = df[df["title"] == movie_title].index[0]
+    scores = list(enumerate(similarity[movie_index]))
+    scores = sorted(scores, key=lambda x: x[1], reverse=True)
+
+    print(f"\nRecommendations for '{movie_title}':")
+    count = 0
+    for i, score in scores[1:]:
+        print(df.iloc[i]["title"])
+        count += 1
+        if count == 5:
+            break
+
+if __name__ == "__main__":
+    print("Available movies:")
+    for movie in df["title"]:
+        print("-", movie)
+
+    user_movie = input("\nEnter a movie name: ")
+    recommend(user_movie)
